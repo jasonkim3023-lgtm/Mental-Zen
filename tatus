@@ -1,0 +1,24 @@
+[33m54b60e3[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m)[m Fix Riverpod 3 valueOrNull rename and clean analyzer warnings
+[33m5d62664[m Add setup guide, offline demo script and AI usage entry
+[33m436794e[m Add Settings: theme, AI opt-in, reminders, export and delete account
+[33mfe7bbdf[m Add Coping Toolkit screen with crisis resources and tests
+[33m16e1413[m Add box breathing cycle logic and grounding/gratitude prompts
+[33me9ed970[m Add daily reminders with opt-out (local notifications + FCM token)
+[33m937e075[m Add widget tests for journal list and editor
+[33mace77f9[m Add journal editor with photos, discard prompt and delete confirmation
+[33me630a4f[m Add journal list with search, empty states and sync indicator
+[33md255c2b[m Add widget tests for mood check-in screen
+[33m7cd05d0[m Add mood check-in screen with tags and note
+[33m3eae0cf[m Add Riverpod providers for auth, repositories and user doc
+[33m6a49f7d[m Add PhotoService for journal photo upload and delete (5 MB limit)
+[33m44f0807[m Add repository tests for dedupe, validation and per-user data
+[33mcf32b21[m Add check-in and journal repositories scoped to users/{uid}
+[33m1760d98[m Enable Firestore offline persistence
+[33mffdf02b[m Add unit tests for check-in and journal models
+[33m9773df9[m Add JournalEntry model with search and validation
+[33m7df6bfb[m Add Checkin model with dayKey id and input validation
+[33md49d1a8[m Add go_router navigation with bottom nav shell and auth redirect
+[33m342bb47[m Add Material 3 app theme with light/dark modes and mood colors
+[33ma40a7d0[m Update generated plugin registrants for new packages
+[33m782009a[m Add Firebase, Riverpod and go_router dependencies
+[33m4649748[m[33m ([m[1;31morigin/main[m[33m, [m[1;31morigin/HEAD[m[33m)[m Create Flutter project
