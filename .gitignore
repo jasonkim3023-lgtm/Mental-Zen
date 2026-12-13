@@ -54,3 +54,4 @@ functions/.env*
 # Local Firebase Android configuration (download from the shared project)
 android/app/google-services.json
 /android/build/
+/android/.kotlin/
