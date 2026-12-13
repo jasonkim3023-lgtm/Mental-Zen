@@ -1,6 +1,8 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 
 class SignInScreen extends StatefulWidget {
   const SignInScreen({super.key});
@@ -71,6 +73,48 @@ class _SignInScreenState extends State<SignInScreen> {
     }
   }
 
+  static Future<void>? _googleInitialization;
+  Future<void> signInGoogle() async {
+    if (busy) return;
+    setState(() {
+      busy = true;
+      message = null;
+    });
+    try {
+      final auth = FirebaseAuth.instance;
+      late final UserCredential result;
+      if (kIsWeb) {
+        result = await auth.signInWithPopup(GoogleAuthProvider());
+      } else {
+        await (_googleInitialization ??= GoogleSignIn.instance.initialize());
+        final account = await GoogleSignIn.instance.authenticate();
+        final idToken = account.authentication.idToken;
+        if (idToken == null) throw StateError('Google sign in token missing');
+        result = await auth.signInWithCredential(
+          GoogleAuthProvider.credential(idToken: idToken),
+        );
+      }
+      if (result.additionalUserInfo?.isNewUser == true && result.user != null) {
+        await FirebaseFirestore.instance
+            .collection('users')
+            .doc(result.user!.uid)
+            .set({
+              'createdAt': FieldValue.serverTimestamp(),
+              'aiOptIn': false,
+              'theme': 'system',
+              'remindersEnabled': false,
+            }, SetOptions(merge: true));
+      }
+    } catch (_) {
+      if (mounted)
+        setState(
+          () => message = 'Google sign-in unavailable. You can still use email and password.',
+        );
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: const Text('Mental Zen')),
@@ -128,6 +172,10 @@ class _SignInScreenState extends State<SignInScreen> {
                       ? 'Already have an account? Sign in'
                       : 'Create account',
                 ),
+              ),
+              OutlinedButton(
+                onPressed: busy ? null : signInGoogle,
+                child: const Text('Continue with Google'),
               ),
               TextButton(
                 onPressed: busy ? null : () => submit(reset: true),

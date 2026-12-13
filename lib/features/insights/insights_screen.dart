@@ -4,6 +4,8 @@ import 'package:cloud_functions/cloud_functions.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../data/providers.dart';
+import '../../data/demo_telemetry.dart';
+import '../../data/remote_config_service.dart';
 import '../../models/checkin.dart';
 import '../../app/app_router.dart';
 import '../toolkit/toolkit_screen.dart';
@@ -17,6 +19,12 @@ class InsightsScreen extends ConsumerStatefulWidget {
 }
 
 class _InsightsScreenState extends ConsumerState<InsightsScreen> {
+  @override
+  void initState() {
+    super.initState();
+    DemoTelemetry.event('insight_viewed');
+  }
+
   int range = 7;
   bool hidden = false, busy = false;
   String? cloud, cloudId, cloudBody;
@@ -25,7 +33,9 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
     if (riskFlag(body)) return;
     setState(() {
       busy = true;
-      cloud = null; cloudId = id; cloudBody = body;
+      cloud = null;
+      cloudId = id;
+      cloudBody = body;
     });
     try {
       final result = await FirebaseFunctions.instance
@@ -53,9 +63,11 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
   Widget build(BuildContext context) {
     final checkins = ref.watch(recentCheckinsProvider);
     final entries = ref.watch(journalEntriesProvider);
-    final consent = ref.watch(userDocProvider).valueOrNull?['aiOptIn'] == true;
-    final recent = entries.valueOrNull ?? [];
-    final days = checkins.valueOrNull ?? [];
+    final userConsent = ref.watch(userDocProvider).value?['aiOptIn'] == true;
+    final featureEnabled = ref.watch(cloudAiEnabledProvider).value ?? true;
+    final consent = userConsent && featureEnabled;
+    final recent = entries.value ?? [];
+    final days = checkins.value ?? [];
     final cutoff = dayKeyFor(
       DateTime.now().subtract(Duration(days: range - 1)),
     );
@@ -187,7 +199,12 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
               ),
               if (baselineScore(latest.entry.body).abs() < .2)
                 const Text('Not enough signal yet'),
-              if (consent && latest.pendingSync) const Text('Sync this entry before requesting cloud analysis.'),
+              if (userConsent && !featureEnabled)
+                const Text(
+                  'Cloud analysis is temporarily disabled; basic analysis remains available.',
+                ),
+              if (consent && latest.pendingSync)
+                const Text('Sync this entry before requesting cloud analysis.'),
               if (consent && !latest.pendingSync)
                 OutlinedButton(
                   onPressed: busy
@@ -195,7 +212,12 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                       : () => analyze(latest.entry.id, latest.entry.body),
                   child: const Text('Analyze with cloud AI'),
                 ),
-              if (consent && !latest.pendingSync && cloud != null && cloudId == latest.entry.id && cloudBody == latest.entry.body) Text(cloud!),
+              if (consent &&
+                  !latest.pendingSync &&
+                  cloud != null &&
+                  cloudId == latest.entry.id &&
+                  cloudBody == latest.entry.body)
+                Text(cloud!),
             ],
           ],
         ],

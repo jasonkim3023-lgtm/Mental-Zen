@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/app_theme.dart';
 import '../../data/providers.dart';
+import '../../data/demo_telemetry.dart';
 import '../../models/checkin.dart';
 
 const _moodLabels = {1: 'Very low', 2: 'Low', 3: 'Okay', 4: 'Good', 5: 'Great'};
@@ -71,6 +72,7 @@ class _CheckinScreenState extends ConsumerState<CheckinScreen> {
     );
     // Not awaited on purpose: offline, the write is queued and the local
     // cache updates right away; it syncs when the device reconnects.
+    DemoTelemetry.event('check_in_completed');
     ref.read(checkinRepositoryProvider).save(checkin).catchError((Object e) {
       // Permission/validation failures from the server end up here.
       debugPrint('Check-in sync failed: $e');

@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'app/app_router.dart';
 import 'app/app_theme.dart';
 import 'data/firestore_setup.dart';
+import 'data/demo_telemetry.dart';
 import 'features/auth/sign_in_screen.dart';
 import 'features/home/home_screen.dart';
 import 'features/insights/insights_screen.dart';
@@ -33,6 +34,7 @@ Future<void> main() async {
       );
     }
     configureFirestoreOffline();
+    await DemoTelemetry.initialize();
     runApp(const ProviderScope(child: MentalZenApp()));
   } catch (_) {
     runApp(

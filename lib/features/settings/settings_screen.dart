@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../data/providers.dart';
+import '../../data/demo_telemetry.dart';
 import '../reminders/reminder_service.dart';
 import '../reminders/reminder_time.dart';
 import 'data_export.dart';
@@ -16,7 +17,7 @@ import 'data_export.dart';
 /// App theme from users/{uid}.theme ("system" | "light" | "dark").
 /// Use in MaterialApp: `themeMode: ref.watch(themeModeProvider)`.
 final themeModeProvider = Provider<ThemeMode>((ref) {
-  final theme = ref.watch(userDocProvider).valueOrNull?['theme'];
+  final theme = ref.watch(userDocProvider).value?['theme'];
   return switch (theme) {
     'light' => ThemeMode.light,
     'dark' => ThemeMode.dark,
@@ -189,6 +190,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     onSelectionChanged: (s) => _setField('theme', s.first),
                   ),
                 ),
+                if (DemoTelemetry.enabled && DemoTelemetry.supported) ListTile(title: const Text('Send synthetic Crashlytics test crash'), subtitle: const Text('Demo build only; this closes the app.'), onTap: DemoTelemetry.testCrash),
                 const _Header('Privacy'),
                 SwitchListTile(
                   key: const ValueKey('ai-switch'),
