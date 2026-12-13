@@ -187,14 +187,15 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
               ),
               if (baselineScore(latest.entry.body).abs() < .2)
                 const Text('Not enough signal yet'),
-              if (consent)
+              if (consent && latest.pendingSync) const Text('Sync this entry before requesting cloud analysis.'),
+              if (consent && !latest.pendingSync)
                 OutlinedButton(
                   onPressed: busy
                       ? null
                       : () => analyze(latest.entry.id, latest.entry.body),
                   child: const Text('Analyze with cloud AI'),
                 ),
-              if (consent && cloud != null && cloudId == latest.entry.id && cloudBody == latest.entry.body) Text(cloud!),
+              if (consent && !latest.pendingSync && cloud != null && cloudId == latest.entry.id && cloudBody == latest.entry.body) Text(cloud!),
             ],
           ],
         ],
