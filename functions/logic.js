@@ -10,3 +10,13 @@ function weekly(days) {
  return {avgMood,sampleSize,topPositiveTags:enough?effects.filter(e=>e.difference>0).slice(0,2).map(e=>e.tag):[],topNegativeTags:enough?effects.filter(e=>e.difference<0).slice(-2).reverse().map(e=>e.tag):[],summary:days.some(d=>risk(d.note||''))?'See crisis resources.':enough?'Some tags appear alongside higher or lower moods; this is an association, not a cause.':'Not enough signal yet',method:'baseline',confidence:enough?(sampleSize>=7?'moderate':'low'):'insufficient'};
 }
 module.exports={risk,weekly};
+
+/** Monday UTC key; invalid date strings are rejected instead of normalized. */
+function weekStartFor(dayKey) {
+ if(typeof dayKey!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(dayKey))return null;
+ const date=new Date(dayKey+'T00:00:00Z');
+ if(!Number.isFinite(date.getTime())||date.toISOString().slice(0,10)!==dayKey)return null;
+ date.setUTCDate(date.getUTCDate()-((date.getUTCDay()+6)%7));
+ return date.toISOString().slice(0,10);
+}
+module.exports.weekStartFor=weekStartFor;

@@ -25,3 +25,10 @@ test('tag correlations require observations on both sides',()=>{
  assert.deepEqual(result.topNegativeTags,[]);
  assert.equal(result.summary,'Not enough signal yet');
 });
+
+test('week start is deterministic and invalid calendar dates fail closed',()=>{
+ const {weekStartFor}=require('./logic');
+ assert.equal(weekStartFor('2026-12-13'),'2026-12-07');
+ assert.equal(weekStartFor('2026-12-14'),'2026-12-14');
+ assert.equal(weekStartFor('2026-02-31'),null);
+});
