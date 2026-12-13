@@ -1,0 +1,11 @@
+Android debug APK built successfully, December 13, 2026
+Flutter 3.50.3 / Dart 3.14.3; AGP 9.1.1; Gradle 9.3.1
+File: Mental-Zen-debug.apk
+Bytes: 180820394
+SHA-256: 092CA6DD0EB6CB6B3B99C958C73D655D7FC91D2EC25085217F1961FDB562DB17
+APK signing: verified using scheme v2, one signer.
+package: name='com.mentalzen.mental_zen' versionCode='1' versionName='1.0.0' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+sdkVersion:'24'
+targetSdkVersion:'36'
+launchable-activity: name='com.mentalzen.mental_zen.MainActivity'  label='' icon=''
+Device launch not verified: Android emulator reported unavailable hardware acceleration. Install the APK on a compatible device or emulator before final submission.

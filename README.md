@@ -41,3 +41,6 @@ Mental Zen supports daily mood check-ins, a private journal, mood and tag insigh
 
 Do not commit service-account keys, real journal contents or personalized test data. Billing changes require the project owner’s approval. 
 
+
+## Android build evidence
+The Android debug APK was built successfully and its APK signature verified. See evaluation/apk_build_result.txt. The 180 MB build is over GitHub's normal per-file push cap; attach it to a GitHub release or other accessible download location rather than committing it to source. Device installation and launch still need verification because Windows emulator hardware acceleration was unavailable.
