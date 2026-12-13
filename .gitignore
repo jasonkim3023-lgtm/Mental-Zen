@@ -51,3 +51,5 @@ node_modules/
 firebase-debug.log
 functions/.env*
 *.service-account.json
+# Local Firebase Android configuration (download from the shared project)
+android/app/google-services.json

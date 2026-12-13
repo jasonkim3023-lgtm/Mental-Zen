@@ -24,3 +24,11 @@ Run from repository root: dart evaluation/evaluate.dart. Optional second argumen
 
 ## Remaining proposal gaps
 Flutter pub get actually failed in this environment: Dart 3.13.2 is below the existing repository constraint 3.13.7; Flutter suggested 3.50.3. No Flutter tests/analyzer could run. Emulator, deployment, native device/notification and live AI validation also require compatible environment and credentials. No remote config, analytics, Crashlytics, onboarding, persistent hide or feedback UX, or full device demo was added. The weekly batch writes baseline summaries; the rolling local screen performs the tag inference and the cloud callable analyzes an individual entry by explicit request. Scheduled weekly notification delivery is not implemented by this contribution. The fixed safety pattern is limited (false positives/negatives possible). No metric from cloud or deployment is claimed.
+
+## Shared Firebase project
+Project ID: mental-zen-team-2026. Android package: com.mentalzen.mental_zen.
+After signing into the Firebase CLI with your team account, download the Android client configuration:
+```sh
+firebase apps:sdkconfig ANDROID 1:148488607219:android:749fa0115781b35a05ee86 --project mental-zen-team-2026 --out android/app/google-services.json
+```
+The Android Google Services Gradle plugin is set up; the downloaded local file is intentionally ignored. Do not commit service-account keys. Firebase Functions and Storage deployment are separate from Android registration and may require billing.
