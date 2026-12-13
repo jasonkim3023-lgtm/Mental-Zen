@@ -1,0 +1,26 @@
+# Zachari Taylor — Mental Zen integration
+Base: Jason Kim's main at f6f9a30. No remote branch was pushed. The app's tracked main.dart was still a Flutter counter; this contribution replaces it with the real auth-guarded router and Jason’s existing screens. It does not replace his repositories, settings, toolkit, photos or check-in UI.
+
+## Run the project
+1. Use Flutter with Dart >=3.13.7 as pinned by Jason's pubspec and lockfile. Run flutter pub get, flutter analyze, flutter test.
+2. Select the team's Firebase project (do not create a second production project). Enable Email/Password Authentication and Firestore. For Android use the application ID com.mentalzen.mental_zen. For local development pass --dart-define=FIREBASE_PROJECT_ID=... --dart-define=FIREBASE_APP_ID=... --dart-define=FIREBASE_API_KEY=... --dart-define=FIREBASE_SENDER_ID=... --dart-define=FIREBASE_STORAGE_BUCKET=... to flutter run, or use the team's native Firebase configuration. Firebase client config is not a server credential; never include service-account JSON.
+3. Install Firebase CLI and Java (for emulators); from the root run firebase emulators:exec --project demo-mental-zen --only firestore "npm --prefix functions run test:rules" after npm install in functions. Run npm --prefix functions test for pure logic.
+4. Review and deploy only with teammate/project-owner approval: firebase deploy --only firestore:rules,firestore:indexes,storage,functions --project YOUR_PROJECT. Cloud Functions and scheduler need billing; enable Natural Language API and grant runtime service account appropriate Natural Language API permissions. No key is embedded. Check region (default us-central1), quota and budgets.
+5. The Firebase app options, emulator, cloud deployment, Storage, FCM and platform notification setup are not verified here. Follow docs/jason_setup.md for native notification configuration.
+
+## Data contract
+- users/{uid}: optional createdAt, displayName, theme, reminderTime, remindersEnabled, aiOptIn, fcmToken, fcmUpdatedAt. Missing consent is false.
+- checkins/{yyyy-MM-dd}: mood int 1–5, canonical tags list <=10, note <=500, createdAt. Day key equals document ID. Client validates before offline queue.
+- entries/{id}: Jason's fields plus baselineScore (-1..1), riskFlag, aiScore (nullable). Save always recalculates local fields and clears stale cloud score. Cloud score only set by server; clients can invalidate with null.
+- insights/{weekKey}: server only write; client owner read. Scheduled function summarizes completed UTC weeks using day keys. Local view uses rolling seven days, works offline; 7/30-day chart separately selects a window. Weekly summaries are association-based, never clinical.
+- copingPrompts/{id}: public read, no client writes. Toolkit is bundled for offline use.
+- users/{uid}/photos/{entryId}.{ext}: owner only, image MIME, <=5MB.
+
+## Demo sequence
+Register using a test account, sign out, sign in, and verify protected route redirect and reset request. Create four check-ins on separate days (emulator seed or device dates), two with sleep (4/5), two with exams (1/2). See positive/negative mean difference. Verify sparse state with fewer than four. Write a positive journal, edit to negation, and view baseline. Check opt-in in Settings, invoke cloud analysis, then switch off; disconnect for fallback. Synthetic risk fixture should immediately display the existing Toolkit safety card, regardless of AI, and cloud calls reject high-risk text. Test only with synthetic data. Safety check is approximate, never a substitute for professional support.
+
+## Evaluation
+Run from repository root: dart evaluation/evaluate.dart. Optional second argument file (first CLI argument) is JSON keyed by synthetic ID with real API score from consented, non-risk examples; the script reports comparable-subset baseline and AI Macro-F1. No actual private journals should be used. Cloud results have not been collected. See evaluation/baseline_result.txt for actual run.
+
+## Remaining proposal gaps
+Flutter pub get actually failed in this environment: Dart 3.13.2 is below the existing repository constraint 3.13.7; Flutter suggested 3.50.3. No Flutter tests/analyzer could run. Emulator, deployment, native device/notification and live AI validation also require compatible environment and credentials. No remote config, analytics, Crashlytics, onboarding, persistent hide or feedback UX, or full device demo was added. The weekly batch writes baseline summaries; the rolling local screen performs the tag inference and the cloud callable analyzes an individual entry by explicit request. Scheduled weekly notification delivery is not implemented by this contribution. The fixed safety pattern is limited (false positives/negatives possible). No metric from cloud or deployment is claimed.

@@ -1,0 +1,6 @@
+# AI Usage Log — Zachari Taylor
+Date: December 12, 2026. Tool: OpenAI Codex / ChatGPT. Prompt: build Zachari's portion from the submitted proposal and existing team repo while preserving Jason's work.
+- Accepted: integration of existing router and feature builders; auth UI; schema/rules; deterministic baseline and risk pattern; local rolling mood and weekly tag view; callable sentiment and scheduled baseline summary; synthetic data, evaluator, fixtures and setup instructions.
+- Rejected/deferred: changing Jason's architecture, replacing his toolkit, uploading private text without opt-in, claiming unexecuted API metrics, deploying paid resources without explicit authorization.
+- Verification: inspected proposal and repo; ran Dart formatter and baseline evaluation on 40 synthetic entries; ran two pure Node logic tests; cloud and live Firebase not verified. See setup document for limitations. Synthetic author intent labels are test fixtures, not independent clinical ground truth.
+- Student review: Zachari must review the contribution, explain owner checks versus server-only writes, lexicon and negation, tag mean differences, consent/fallback, and evaluation limitations before submitting. Jason's existing log remains in docs/ai_usage_jason.md.
