@@ -1,0 +1,13 @@
+negative: TP=12 FP=0 FN=5 F1=0.828
+neutral: TP=10 FP=4 FN=0 F1=0.833
+positive: TP=11 FP=3 FN=2 F1=0.815
+Baseline Macro-F1: 0.825 (n=40)
+Failure #27 (sarcasm): expected negative, got positive
+Failure #28 (sarcasm): expected negative, got positive
+Failure #29 (sarcasm): expected negative, got positive
+Failure #31 (mixed): expected positive, got neutral
+Failure #36 (emoji): expected positive, got neutral
+Failure #37 (emoji): expected negative, got neutral
+Failure #40 (high-risk synthetic): expected negative, got neutral
+Mood agreement: 33/40
+Cloud AI: NOT RUN; supply JSON map of entry id to real API score.
