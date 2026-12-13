@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../data/providers.dart';
+import '../../data/demo_telemetry.dart';
 import '../../models/checkin.dart' show kDefaultTags;
 import '../../models/journal_entry.dart';
 import 'photo_service.dart';
@@ -148,6 +149,7 @@ class _JournalEditorScreenState extends ConsumerState<JournalEditorScreen> {
       });
     }
     // Not awaited: works offline, syncs later.
+    DemoTelemetry.event('journal_saved');
     ref.read(journalRepositoryProvider).save(entry).catchError((Object e) {
       debugPrint('Journal sync failed: $e');
     });
@@ -322,57 +324,60 @@ class _JournalEditorScreenState extends ConsumerState<JournalEditorScreen> {
         ),
         body: Form(
           key: _formKey,
-          child: ListView(
+          child: SingleChildScrollView(
             padding: const EdgeInsets.all(16),
-            children: [
-              TextFormField(
-                key: const ValueKey('title'),
-                controller: _title,
-                maxLength: kMaxTitleLength,
-                decoration: const InputDecoration(
-                  labelText: 'Title (optional)',
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                TextFormField(
+                  key: const ValueKey('title'),
+                  controller: _title,
+                  maxLength: kMaxTitleLength,
+                  decoration: const InputDecoration(
+                    labelText: 'Title (optional)',
+                  ),
+                  validator: (v) => JournalValidator.title(v ?? ''),
                 ),
-                validator: (v) => JournalValidator.title(v ?? ''),
-              ),
-              const SizedBox(height: 8),
-              TextFormField(
-                key: const ValueKey('body'),
-                controller: _body,
-                minLines: 8,
-                maxLines: null,
-                maxLength: kMaxBodyLength,
-                keyboardType: TextInputType.multiline,
-                decoration: const InputDecoration(
-                  labelText: 'What is on your mind?',
-                  alignLabelWithHint: true,
+                const SizedBox(height: 8),
+                TextFormField(
+                  key: const ValueKey('body'),
+                  controller: _body,
+                  minLines: 8,
+                  maxLines: null,
+                  maxLength: kMaxBodyLength,
+                  keyboardType: TextInputType.multiline,
+                  decoration: const InputDecoration(
+                    labelText: 'What is on your mind?',
+                    alignLabelWithHint: true,
+                  ),
+                  validator: (v) => JournalValidator.body(v ?? ''),
                 ),
-                validator: (v) => JournalValidator.body(v ?? ''),
-              ),
-              const SizedBox(height: 12),
-              Text('Tags', style: Theme.of(context).textTheme.titleSmall),
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final tag in kDefaultTags)
-                    FilterChip(
-                      label: Text(tag),
-                      selected: _tags.contains(tag),
-                      onSelected: (on) => setState(
-                        () => on ? _tags.add(tag) : _tags.remove(tag),
+                const SizedBox(height: 12),
+                Text('Tags', style: Theme.of(context).textTheme.titleSmall),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final tag in kDefaultTags)
+                      FilterChip(
+                        label: Text(tag),
+                        selected: _tags.contains(tag),
+                        onSelected: (on) => setState(
+                          () => on ? _tags.add(tag) : _tags.remove(tag),
+                        ),
                       ),
-                    ),
-                ],
-              ),
-              ...extraFields(),
-              const SizedBox(height: 24),
-              FilledButton(
-                key: const ValueKey('save-entry'),
-                onPressed: _save,
-                child: const Text('Save entry'),
-              ),
-            ],
+                  ],
+                ),
+                ...extraFields(),
+                const SizedBox(height: 24),
+                FilledButton(
+                  key: const ValueKey('save-entry'),
+                  onPressed: _save,
+                  child: const Text('Save entry'),
+                ),
+              ],
+            ),
           ),
         ),
       ),

@@ -16,7 +16,7 @@ final authStateProvider =
 
 /// Signed-in user's id. Screens behind the auth guard can rely on it.
 final uidProvider = Provider<String>((ref) {
-  final user = ref.watch(authStateProvider).valueOrNull ?? FirebaseAuth.instance.currentUser;
+  final user = ref.watch(authStateProvider).value ?? FirebaseAuth.instance.currentUser;
   if (user == null) throw StateError('No signed-in user');
   return user.uid;
 });

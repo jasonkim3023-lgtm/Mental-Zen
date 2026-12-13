@@ -32,3 +32,11 @@ After signing into the Firebase CLI with your team account, download the Android
 firebase apps:sdkconfig ANDROID 1:148488607219:android:749fa0115781b35a05ee86 --project mental-zen-team-2026 --out android/app/google-services.json
 ```
 The Android Google Services Gradle plugin is set up; the downloaded local file is intentionally ignored. Do not commit service-account keys. Firebase Functions and Storage deployment are separate from Android registration and may require billing.
+
+## Final verification (December 13)
+- Firebase project: mental-zen-team-2026. Both team members have project access; Email/Password and Google providers enabled. Firestore rules/indexes and Remote Config were deployed successfully.
+- Use Flutter 3.50.3 / Dart 3.14.3. Flutter analyze --no-fatal-infos --no-fatal-warnings returned 0 with informational items only. All 60 Flutter tests passed. Node logic: 6/6. Live Firebase REST: 16/16, including cleanup; see evaluation/live_firebase_result.txt.
+- Google Sign-In: each Android developer must register the SHA-1 and SHA-256 fingerprints of their own signing certificate and retrieve a fresh google-services.json. Google provider was enabled and the current debug SHA fingerprints were registered; an actual Android sign-in still needs a device test.
+- Remote Config: toggle cloud_ai_enabled in the console. Relaunch after the fetch interval (five minutes). On-device sentiment always remains available; cloud calls still require consent.
+- Demo telemetry is off by default. To demonstrate Analytics/Crashlytics, use a dedicated synthetic-data build with --dart-define=MENTAL_ZEN_DEMO_TELEMETRY=true. Link Analytics in the Firebase console, then demonstrate named events and the Settings test-crash action. Do not use real journals in that build. Dashboard evidence has not been captured.
+- Storage and Functions are not deployed on Spark. Upgrade billing only if the owner approves. The Functions source contains scheduled, callable and two Firestore write triggers. No cloud AI F1 is claimed.
