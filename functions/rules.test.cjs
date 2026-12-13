@@ -1,0 +1,23 @@
+const {test,before,after}=require('node:test');
+const {initializeTestEnvironment,assertSucceeds,assertFails}=require('@firebase/rules-unit-testing');
+const {doc,setDoc,getDoc,Timestamp}=require('firebase/firestore');
+const fs=require('node:fs');
+let env;
+before(async()=>{env=await initializeTestEnvironment({projectId:'demo-mental-zen',firestore:{rules:fs.readFileSync('../firestore.rules','utf8')}})});
+after(async()=>{if(env)await env.cleanup()});
+test('owner, cross user, anonymous, invalid mood and client insight write',async()=>{
+ const a=env.authenticatedContext('a').firestore(), b=env.authenticatedContext('b').firestore(), anon=env.unauthenticatedContext().firestore();
+ const path='users/a/checkins/2026-12-12';
+ const data={dayKey:'2026-12-12',mood:4,tags:['sleep'],note:'',createdAt:Timestamp.now()};
+ await assertSucceeds(setDoc(doc(a,path),data));
+ await assertSucceeds(getDoc(doc(a,path)));
+ await assertFails(getDoc(doc(b,path)));
+ await assertFails(getDoc(doc(anon,path)));
+ await assertFails(setDoc(doc(a,path),{...data,mood:6}));
+ await assertFails(setDoc(doc(a,path),{...data,tags:[3]}));
+ await assertFails(setDoc(doc(a,'users/a/insights/2026-12-07'),{summary:'fake'}));
+ const entry={title:'',body:'hello',tags:[],createdAt:Timestamp.now(),updatedAt:Timestamp.now(),baselineScore:0,riskFlag:false,aiScore:null};
+ await assertSucceeds(setDoc(doc(a,'users/a/entries/e'),entry));
+ await assertFails(setDoc(doc(b,'users/a/entries/e'),entry));
+ await assertFails(setDoc(doc(a,'users/a/entries/e'),{...entry,aiScore:1}));
+});
