@@ -1,0 +1,21 @@
+Mental Zen live Firebase smoke test — 2026-12-13
+Project: mental-zen-team-2026
+Command: node evaluation/live_firebase_smoke.cjs
+PASS Temporary email account created HTTP 200
+PASS Temporary email account created HTTP 200
+PASS Sign in to owned test account HTTP 200
+PASS Owner writes valid mood HTTP 200
+PASS Owner reads own mood HTTP 200
+PASS Other account cannot read mood HTTP 403
+PASS Other account cannot update mood HTTP 403
+PASS Unauthenticated user cannot read mood HTTP 403
+PASS Out-of-range mood rejected HTTP 403
+PASS Owner saves synthetic journal HTTP 200
+PASS Other account cannot read journal HTTP 403
+PASS Client cannot forge cloud insight HTTP 403
+PASS Remove test document HTTP 200
+PASS Remove test document HTTP 200
+PASS Remove temporary account HTTP 200
+PASS Remove temporary account HTTP 200
+Passed 16/16 checks (includes cleanup).
+This is a REST integration test, not a Flutter device test.
