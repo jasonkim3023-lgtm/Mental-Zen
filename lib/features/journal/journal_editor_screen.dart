@@ -3,9 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../data/providers.dart';
+import '../../data/demo_telemetry.dart';
 import '../../models/checkin.dart' show kDefaultTags;
 import '../../models/journal_entry.dart';
 import 'photo_service.dart';
+import '../insights/sentiment.dart';
+import '../toolkit/toolkit_screen.dart';
 
 /// Create (entryId == null) or edit a journal entry.
 class JournalEditorScreen extends ConsumerStatefulWidget {
@@ -13,7 +16,8 @@ class JournalEditorScreen extends ConsumerStatefulWidget {
   final String? entryId;
 
   @override
-  ConsumerState<JournalEditorScreen> createState() => _JournalEditorScreenState();
+  ConsumerState<JournalEditorScreen> createState() =>
+      _JournalEditorScreenState();
 }
 
 class _JournalEditorScreenState extends ConsumerState<JournalEditorScreen> {
@@ -43,7 +47,9 @@ class _JournalEditorScreenState extends ConsumerState<JournalEditorScreen> {
 
   Future<void> _load() async {
     setState(() => _loading = true);
-    final entry = await ref.read(journalRepositoryProvider).get(widget.entryId!);
+    final entry = await ref
+        .read(journalRepositoryProvider)
+        .get(widget.entryId!);
     if (!mounted) return;
     setState(() {
       _loading = false;
@@ -69,7 +75,10 @@ class _JournalEditorScreenState extends ConsumerState<JournalEditorScreen> {
 
   bool get _hasChanges {
     final o = _original;
-    if (o == null) return _title.text.isNotEmpty || _body.text.isNotEmpty || _tags.isNotEmpty;
+    if (o == null)
+      return _title.text.isNotEmpty ||
+          _body.text.isNotEmpty ||
+          _tags.isNotEmpty;
     return o.title != _title.text ||
         o.body != _body.text ||
         !_sameTags(o.tags) ||
@@ -85,7 +94,8 @@ class _JournalEditorScreenState extends ConsumerState<JournalEditorScreen> {
 
   JournalEntry buildEntry() {
     final now = DateTime.now();
-    final base = _original ??
+    final base =
+        _original ??
         JournalEntry(
           id: _id,
           title: '',
@@ -104,10 +114,34 @@ class _JournalEditorScreenState extends ConsumerState<JournalEditorScreen> {
     );
   }
 
-  void _save() {
+  Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
     if (_uploading) return;
     final entry = buildEntry();
+    if (riskFlag('${entry.title} ${entry.body}')) {
+      await showDialog<void>(
+        context: context,
+        builder: (c) => AlertDialog(
+          title: const Text('Support is available'),
+          content: const SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                CrisisResourcesCard(),
+                Text('You can also contact your campus counseling center.'),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(c),
+              child: const Text('Continue saving'),
+            ),
+          ],
+        ),
+      );
+      if (!mounted) return;
+    }
     final removed = _removedPhotoPath;
     if (removed != null && removed != _photoPath) {
       ref.read(photoServiceProvider).delete(removed).catchError((Object e) {
@@ -115,10 +149,12 @@ class _JournalEditorScreenState extends ConsumerState<JournalEditorScreen> {
       });
     }
     // Not awaited: works offline, syncs later.
+    DemoTelemetry.event('journal_saved');
     ref.read(journalRepositoryProvider).save(entry).catchError((Object e) {
       debugPrint('Journal sync failed: $e');
     });
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Entry saved')));
+    ScaffoldMessenger.of(context)
+        .showSnackBar(const SnackBar(content: Text('Entry saved')));
     Navigator.of(context).pop();
   }
 
@@ -127,9 +163,14 @@ class _JournalEditorScreenState extends ConsumerState<JournalEditorScreen> {
       context: context,
       builder: (c) => AlertDialog(
         title: const Text('Delete this entry?'),
-        content: const Text('This permanently removes the entry. It cannot be undone.'),
+        content: const Text(
+          'This permanently removes the entry. It cannot be undone.',
+        ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancel')),
+          TextButton(
+            onPressed: () => Navigator.pop(c, false),
+            child: const Text('Cancel'),
+          ),
           FilledButton(
             key: const ValueKey('confirm-delete'),
             onPressed: () => Navigator.pop(c, true),
@@ -141,7 +182,8 @@ class _JournalEditorScreenState extends ConsumerState<JournalEditorScreen> {
     if (confirmed != true || !mounted) return;
     await onDelete(_original!);
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Entry deleted')));
+    ScaffoldMessenger.of(context)
+        .showSnackBar(const SnackBar(content: Text('Entry deleted')));
     Navigator.of(context).pop();
   }
 
@@ -181,22 +223,25 @@ class _JournalEditorScreenState extends ConsumerState<JournalEditorScreen> {
           .upload(entryId: _id, fileName: picked.name, bytes: bytes);
       if (!mounted) return;
       setState(() {
-        if (_photoPath != null && _photoPath != path) _removedPhotoPath = _photoPath;
+        if (_photoPath != null && _photoPath != path)
+          _removedPhotoPath = _photoPath;
         _photoPath = path;
       });
     } catch (e) {
       if (!mounted) return;
-      setState(() => _photoError =
-          'Could not upload the photo. Check your connection and try again.');
+      setState(
+        () => _photoError =
+            'Could not upload the photo. Check your connection and try again.',
+      );
     } finally {
       if (mounted) setState(() => _uploading = false);
     }
   }
 
   void _removePhoto() => setState(() {
-        _removedPhotoPath = _photoPath;
-        _photoPath = null;
-      });
+    _removedPhotoPath = _photoPath;
+    _photoPath = null;
+  });
 
   Future<bool> _confirmDiscard() async {
     if (!_hasChanges) return true;
@@ -206,8 +251,14 @@ class _JournalEditorScreenState extends ConsumerState<JournalEditorScreen> {
         title: const Text('Discard changes?'),
         content: const Text('Your unsaved changes will be lost.'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Keep editing')),
-          TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('Discard')),
+          TextButton(
+            onPressed: () => Navigator.pop(c, false),
+            child: const Text('Keep editing'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(c, true),
+            child: const Text('Discard'),
+          ),
         ],
       ),
     );
@@ -215,27 +266,29 @@ class _JournalEditorScreenState extends ConsumerState<JournalEditorScreen> {
   }
 
   List<Widget> extraFields() => [
-        const SizedBox(height: 16),
-        Text('Photo', style: Theme.of(context).textTheme.titleSmall),
-        const SizedBox(height: 8),
-        if (_uploading)
-          const LinearProgressIndicator()
-        else if (_photoPath != null)
-          _PhotoPreview(path: _photoPath!, onRemove: _removePhoto)
-        else
-          OutlinedButton.icon(
-            key: const ValueKey('add-photo'),
-            onPressed: _pickPhoto,
-            icon: const Icon(Icons.add_photo_alternate_outlined),
-            label: const Text('Add photo (max 5 MB)'),
-          ),
-        if (_photoError != null)
-          Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: Text(_photoError!,
-                style: TextStyle(color: Theme.of(context).colorScheme.error)),
-          ),
-      ];
+    const SizedBox(height: 16),
+    Text('Photo', style: Theme.of(context).textTheme.titleSmall),
+    const SizedBox(height: 8),
+    if (_uploading)
+      const LinearProgressIndicator()
+    else if (_photoPath != null)
+      _PhotoPreview(path: _photoPath!, onRemove: _removePhoto)
+    else
+      OutlinedButton.icon(
+        key: const ValueKey('add-photo'),
+        onPressed: _pickPhoto,
+        icon: const Icon(Icons.add_photo_alternate_outlined),
+        label: const Text('Add photo (max 5 MB)'),
+      ),
+    if (_photoError != null)
+      Padding(
+        padding: const EdgeInsets.only(top: 8),
+        child: Text(
+          _photoError!,
+          style: TextStyle(color: Theme.of(context).colorScheme.error),
+        ),
+      ),
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -253,7 +306,8 @@ class _JournalEditorScreenState extends ConsumerState<JournalEditorScreen> {
       canPop: false,
       onPopInvokedWithResult: (didPop, _) async {
         if (didPop) return;
-        if (await _confirmDiscard() && context.mounted) Navigator.of(context).pop();
+        if (await _confirmDiscard() && context.mounted)
+          Navigator.of(context).pop();
       },
       child: Scaffold(
         appBar: AppBar(
@@ -270,53 +324,60 @@ class _JournalEditorScreenState extends ConsumerState<JournalEditorScreen> {
         ),
         body: Form(
           key: _formKey,
-          child: ListView(
+          child: SingleChildScrollView(
             padding: const EdgeInsets.all(16),
-            children: [
-              TextFormField(
-                key: const ValueKey('title'),
-                controller: _title,
-                maxLength: kMaxTitleLength,
-                decoration: const InputDecoration(labelText: 'Title (optional)'),
-                validator: (v) => JournalValidator.title(v ?? ''),
-              ),
-              const SizedBox(height: 8),
-              TextFormField(
-                key: const ValueKey('body'),
-                controller: _body,
-                minLines: 8,
-                maxLines: null,
-                maxLength: kMaxBodyLength,
-                keyboardType: TextInputType.multiline,
-                decoration: const InputDecoration(
-                  labelText: 'What is on your mind?',
-                  alignLabelWithHint: true,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                TextFormField(
+                  key: const ValueKey('title'),
+                  controller: _title,
+                  maxLength: kMaxTitleLength,
+                  decoration: const InputDecoration(
+                    labelText: 'Title (optional)',
+                  ),
+                  validator: (v) => JournalValidator.title(v ?? ''),
                 ),
-                validator: (v) => JournalValidator.body(v ?? ''),
-              ),
-              const SizedBox(height: 12),
-              Text('Tags', style: Theme.of(context).textTheme.titleSmall),
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final tag in kDefaultTags)
-                    FilterChip(
-                      label: Text(tag),
-                      selected: _tags.contains(tag),
-                      onSelected: (on) => setState(() => on ? _tags.add(tag) : _tags.remove(tag)),
-                    ),
-                ],
-              ),
-              ...extraFields(),
-              const SizedBox(height: 24),
-              FilledButton(
-                key: const ValueKey('save-entry'),
-                onPressed: _save,
-                child: const Text('Save entry'),
-              ),
-            ],
+                const SizedBox(height: 8),
+                TextFormField(
+                  key: const ValueKey('body'),
+                  controller: _body,
+                  minLines: 8,
+                  maxLines: null,
+                  maxLength: kMaxBodyLength,
+                  keyboardType: TextInputType.multiline,
+                  decoration: const InputDecoration(
+                    labelText: 'What is on your mind?',
+                    alignLabelWithHint: true,
+                  ),
+                  validator: (v) => JournalValidator.body(v ?? ''),
+                ),
+                const SizedBox(height: 12),
+                Text('Tags', style: Theme.of(context).textTheme.titleSmall),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final tag in kDefaultTags)
+                      FilterChip(
+                        label: Text(tag),
+                        selected: _tags.contains(tag),
+                        onSelected: (on) => setState(
+                          () => on ? _tags.add(tag) : _tags.remove(tag),
+                        ),
+                      ),
+                  ],
+                ),
+                ...extraFields(),
+                const SizedBox(height: 24),
+                FilledButton(
+                  key: const ValueKey('save-entry'),
+                  onPressed: _save,
+                  child: const Text('Save entry'),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -346,10 +407,16 @@ class _PhotoPreview extends ConsumerWidget {
               }
               if (!snap.hasData) {
                 return const SizedBox(
-                    height: 180, child: Center(child: CircularProgressIndicator()));
+                  height: 180,
+                  child: Center(child: CircularProgressIndicator()),
+                );
               }
-              return Image.network(snap.data!, height: 180, width: double.infinity,
-                  fit: BoxFit.cover);
+              return Image.network(
+                snap.data!,
+                height: 180,
+                width: double.infinity,
+                fit: BoxFit.cover,
+              );
             },
           ),
         ),

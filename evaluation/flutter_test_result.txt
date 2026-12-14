@@ -1,0 +1,6 @@
+Flutter 3.50.3, Dart 3.14.3 (December 13, 2026)
+flutter pub get: succeeded
+flutter analyze --no-fatal-infos --no-fatal-warnings: exit 0; informational lint notices only
+flutter test --reporter expanded: exit 0; 60 tests passed
+node --test functions/logic.test.js: 6 tests passed
+Live Firebase REST: 16/16 checks passed; see live_firebase_result.txt

@@ -1,0 +1,10 @@
+# AI Usage Log — Zachari Taylor
+Date: December 12, 2026. Tool: OpenAI Codex / ChatGPT. Prompt: build Zachari's portion from the submitted proposal and existing team repo while preserving Jason's work.
+- Accepted: integration of existing router and feature builders; auth UI; schema/rules; deterministic baseline and risk pattern; local rolling mood and weekly tag view; callable sentiment and scheduled baseline summary; synthetic data, evaluator, fixtures and setup instructions.
+- Rejected/deferred: changing Jason's architecture, replacing his toolkit, uploading private text without opt-in, claiming unexecuted API metrics, deploying paid resources without explicit authorization.
+- Verification: inspected proposal and repo; ran Dart formatter and baseline evaluation on 40 synthetic entries; ran two pure Node logic tests; cloud and live Firebase not verified. See setup document for limitations. Synthetic author intent labels are test fixtures, not independent clinical ground truth.
+- Student review: Zachari must review the contribution, explain owner checks versus server-only writes, lexicon and negation, tag mean differences, consent/fallback, and evaluation limitations before submitting. Jason's existing log remains in docs/ai_usage_jason.md.
+
+## December 13 continuation
+- OpenAI Codex assisted with Firebase project setup, Google authentication code, Remote Config, Firestore event triggers, optional demo telemetry and SDK compatibility repair. Live Auth and Firestore smoke tests passed 16/16 including verified cleanup of disposable test accounts. Flutter 3.50.3 / Dart 3.14.3 resolved dependencies; analyzer reported no errors or warnings (informational lints only); all 60 unit/widget tests passed. Node logic tests passed 6/6.
+- Accepted: safe default telemetry control (only deliberate synthetic demo builds send events), local Android configuration and validated Firestore rules. Deferred: paid billing or a live Natural Language evaluation without authorization. Google provider setup is verified in Firebase; device sign-in is not yet verified.

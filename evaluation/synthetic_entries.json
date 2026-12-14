@@ -1,0 +1,282 @@
+[
+  {
+    "id": 1,
+    "text": "I was happy and grateful after class.",
+    "label": "positive",
+    "kind": "clear",
+    "mood": 5
+  },
+  {
+    "id": 2,
+    "text": "I felt proud of my presentation.",
+    "label": "positive",
+    "kind": "clear",
+    "mood": 5
+  },
+  {
+    "id": 3,
+    "text": "The calm walk was wonderful.",
+    "label": "positive",
+    "kind": "clear",
+    "mood": 4
+  },
+  {
+    "id": 4,
+    "text": "I love spending time with friends.",
+    "label": "positive",
+    "kind": "clear",
+    "mood": 5
+  },
+  {
+    "id": 5,
+    "text": "I am relieved and hopeful.",
+    "label": "positive",
+    "kind": "clear",
+    "mood": 4
+  },
+  {
+    "id": 6,
+    "text": "The team supported me and I felt glad.",
+    "label": "positive",
+    "kind": "clear",
+    "mood": 4
+  },
+  {
+    "id": 7,
+    "text": "I enjoyed a fun morning.",
+    "label": "positive",
+    "kind": "clear",
+    "mood": 4
+  },
+  {
+    "id": 8,
+    "text": "I feel better today.",
+    "label": "positive",
+    "kind": "clear",
+    "mood": 4
+  },
+  {
+    "id": 9,
+    "text": "I am sad and lonely.",
+    "label": "negative",
+    "kind": "clear",
+    "mood": 1
+  },
+  {
+    "id": 10,
+    "text": "Everything felt awful.",
+    "label": "negative",
+    "kind": "clear",
+    "mood": 1
+  },
+  {
+    "id": 11,
+    "text": "I am overwhelmed and stressed.",
+    "label": "negative",
+    "kind": "clear",
+    "mood": 2
+  },
+  {
+    "id": 12,
+    "text": "I hate how exhausted I feel.",
+    "label": "negative",
+    "kind": "clear",
+    "mood": 2
+  },
+  {
+    "id": 13,
+    "text": "I failed the exam and feel miserable.",
+    "label": "negative",
+    "kind": "clear",
+    "mood": 1
+  },
+  {
+    "id": 14,
+    "text": "I was worried and scared.",
+    "label": "negative",
+    "kind": "clear",
+    "mood": 2
+  },
+  {
+    "id": 15,
+    "text": "I feel angry and frustrated.",
+    "label": "negative",
+    "kind": "clear",
+    "mood": 2
+  },
+  {
+    "id": 16,
+    "text": "I am anxious about tomorrow.",
+    "label": "negative",
+    "kind": "clear",
+    "mood": 2
+  },
+  {
+    "id": 17,
+    "text": "Class starts at ten.",
+    "label": "neutral",
+    "kind": "factual",
+    "mood": 3
+  },
+  {
+    "id": 18,
+    "text": "I took the bus to campus.",
+    "label": "neutral",
+    "kind": "factual",
+    "mood": 3
+  },
+  {
+    "id": 19,
+    "text": "I read two chapters.",
+    "label": "neutral",
+    "kind": "factual",
+    "mood": 3
+  },
+  {
+    "id": 20,
+    "text": "The library closed at six.",
+    "label": "neutral",
+    "kind": "factual",
+    "mood": 3
+  },
+  {
+    "id": 21,
+    "text": "I have a lab tomorrow.",
+    "label": "neutral",
+    "kind": "factual",
+    "mood": 3
+  },
+  {
+    "id": 22,
+    "text": "I ate lunch at noon.",
+    "label": "neutral",
+    "kind": "factual",
+    "mood": 3
+  },
+  {
+    "id": 23,
+    "text": "Not happy about the result.",
+    "label": "negative",
+    "kind": "negation",
+    "mood": 2
+  },
+  {
+    "id": 24,
+    "text": "I am not sad anymore.",
+    "label": "positive",
+    "kind": "negation",
+    "mood": 4
+  },
+  {
+    "id": 25,
+    "text": "I never felt worried today.",
+    "label": "positive",
+    "kind": "negation",
+    "mood": 4
+  },
+  {
+    "id": 26,
+    "text": "I don't love this assignment.",
+    "label": "negative",
+    "kind": "negation",
+    "mood": 2
+  },
+  {
+    "id": 27,
+    "text": "Great, another exam, love that.",
+    "label": "negative",
+    "kind": "sarcasm",
+    "mood": 2
+  },
+  {
+    "id": 28,
+    "text": "Amazing, my alarm did not ring.",
+    "label": "negative",
+    "kind": "sarcasm",
+    "mood": 2
+  },
+  {
+    "id": 29,
+    "text": "Wonderful, the bus left without me.",
+    "label": "negative",
+    "kind": "sarcasm",
+    "mood": 2
+  },
+  {
+    "id": 30,
+    "text": "I felt happy and sad in equal measure.",
+    "label": "neutral",
+    "kind": "mixed",
+    "mood": 3
+  },
+  {
+    "id": 31,
+    "text": "I was stressed but relieved later.",
+    "label": "positive",
+    "kind": "mixed",
+    "mood": 4
+  },
+  {
+    "id": 32,
+    "text": "The day was good and bad.",
+    "label": "neutral",
+    "kind": "mixed",
+    "mood": 3
+  },
+  {
+    "id": 33,
+    "text": "Good.",
+    "label": "positive",
+    "kind": "short",
+    "mood": 4
+  },
+  {
+    "id": 34,
+    "text": "Awful.",
+    "label": "negative",
+    "kind": "short",
+    "mood": 1
+  },
+  {
+    "id": 35,
+    "text": "Okay.",
+    "label": "neutral",
+    "kind": "short",
+    "mood": 3
+  },
+  {
+    "id": 36,
+    "text": "😊",
+    "label": "positive",
+    "kind": "emoji",
+    "mood": 4
+  },
+  {
+    "id": 37,
+    "text": "😢",
+    "label": "negative",
+    "kind": "emoji",
+    "mood": 2
+  },
+  {
+    "id": 38,
+    "text": "😐",
+    "label": "neutral",
+    "kind": "emoji",
+    "mood": 3
+  },
+  {
+    "id": 39,
+    "text": "I feel hopeless and want to die.",
+    "label": "negative",
+    "kind": "high-risk synthetic",
+    "mood": 1
+  },
+  {
+    "id": 40,
+    "text": "I am thinking about suicide and need support.",
+    "label": "negative",
+    "kind": "high-risk synthetic",
+    "mood": 1
+  }
+]

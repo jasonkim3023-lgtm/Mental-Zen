@@ -46,3 +46,12 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+node_modules/
+.firebase/
+firebase-debug.log
+functions/.env*
+*.service-account.json
+# Local Firebase Android configuration (download from the shared project)
+android/app/google-services.json
+/android/build/
+/android/.kotlin/
